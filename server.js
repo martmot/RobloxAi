@@ -7,7 +7,7 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
-const genAI = new GoogleGenerativeAI(process.env.AIzaSyChRIKzbedaBWMH3pamFwnvQRh9DqK0GfA)
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
 app.post("/ai", async (req, res) => {
 
@@ -17,7 +17,7 @@ app.post("/ai", async (req, res) => {
 
     const result = await model.generateContent(req.body.message)
 
-    const response = await result.response
+    const response = result.response
     const text = response.text()
 
     res.json({
