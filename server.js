@@ -8,32 +8,27 @@ app.use(cors())
 app.use(express.json())
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+  apiKey: process.env.OPENROUTER_API_KEY,
+  baseURL: "https://openrouter.ai/api/v1"
 })
 
 app.post("/ai", async (req,res)=>{
 
   try{
 
-    console.log("Incoming message:", req.body)
-
     const completion = await openai.chat.completions.create({
-      model: "gpt-4.1-mini",
+      model: "openai/gpt-4o-mini",
       messages:[
-        {role:"user",content:req.body.message}
+        {role:"user", content:req.body.message}
       ]
     })
 
-    const reply = completion.choices[0].message.content
-
-    console.log("AI reply:", reply)
-
-    res.json({reply})
+    res.json({
+      reply: completion.choices[0].message.content
+    })
 
   }catch(err){
-
-    console.error("SERVER ERROR:", err)
-
+    console.error(err)
     res.json({reply:"error"})
   }
 
