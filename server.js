@@ -8,27 +8,32 @@ app.use(cors())
 app.use(express.json())
 
 const openai = new OpenAI({
-  apiKey: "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"
+  apiKey: process.env.OPENAI_API_KEY
 })
 
 app.post("/ai", async (req,res)=>{
 
   try{
 
-    const message = req.body.message
+    console.log("Incoming message:", req.body)
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4.1-mini",
-      messages: [
-        {role: "user", content: message}
+      messages:[
+        {role:"user",content:req.body.message}
       ]
     })
 
-    res.json({
-      reply: completion.choices[0].message.content
-    })
+    const reply = completion.choices[0].message.content
+
+    console.log("AI reply:", reply)
+
+    res.json({reply})
 
   }catch(err){
+
+    console.error("SERVER ERROR:", err)
+
     res.json({reply:"error"})
   }
 
