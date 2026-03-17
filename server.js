@@ -8,7 +8,7 @@ app.use(cors())
 app.use(express.json())
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY,
+  apiKey: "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",
   baseURL: "https://openrouter.ai/api/v1"
 })
 
