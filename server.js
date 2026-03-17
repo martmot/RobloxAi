@@ -1,39 +1,41 @@
 const express = require("express")
 const cors = require("cors")
-const { OpenAI } = require("openai")
+const { GoogleGenerativeAI } = require("@google/generative-ai")
 
 const app = express()
 
 app.use(cors())
 app.use(express.json())
 
-const openai = new OpenAI({
-  apiKey: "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",
-  baseURL: "https://openrouter.ai/api/v1"
-})
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
 
-app.post("/ai", async (req,res)=>{
+app.post("/ai", async (req, res) => {
 
-  try{
+  try {
 
-    const completion = await openai.chat.completions.create({
-      model: "openai/gpt-4o-mini",
-      messages:[
-        {role:"user", content:req.body.message}
-      ]
-    })
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
+
+    const result = await model.generateContent(req.body.message)
+
+    const response = await result.response
+    const text = response.text()
 
     res.json({
-      reply: completion.choices[0].message.content
+      reply: text
     })
 
-  }catch(err){
-    console.error(err)
-    res.json({reply:"error"})
+  } catch (err) {
+
+    console.error("Gemini Error:", err)
+
+    res.json({
+      reply: "error"
+    })
+
   }
 
 })
 
-app.listen(3000, ()=>{
+app.listen(3000, () => {
   console.log("AI Server running on port 3000")
 })
